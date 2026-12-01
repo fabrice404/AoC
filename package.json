@@ -9,7 +9,7 @@
     "stars": "ts-node ./stars.ts",
     "stats": "ts-node ./stats.ts",
     "compile": "npx tsc --noEmit",
-    "prepare": "husky install"
+    "prepare": "husky"
   },
   "author": "",
   "license": "ISC",

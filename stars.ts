@@ -12,6 +12,13 @@ interface Event {
   stars: number;
 }
 
+const getMaxStars = (year: number): number => {
+  if (year < 2025) {
+    return 50;
+  }
+  return 24;
+};
+
 const main = async () => {
   const response = await axios.get(URL, {
     headers: {
@@ -38,7 +45,7 @@ const main = async () => {
     .map((e) => {
       const stars = Array(e.stars + 1).fill("⭐️");
       stars[Math.floor(stars.length / 2)] = "<br/>";
-      return `| [${e.year}](./${e.year}) | ${e.stars} | ${stars.join("")} |`;
+      return `| [${e.year}](./${e.year}) | ${e.stars}/${getMaxStars(e.year)} | ${stars.join("")} |`;
     })
     .join("\n");
 
