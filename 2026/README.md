@@ -6,3 +6,5 @@ Day | Part 1 | Part 1 | Part 2 | Part 2
 2 | 0.023ms <br/><sub><sup>16</sup></sub> | 0.082ms <br/><sub><sup>3492</sup></sub> | 0.047ms <br/><sub><sup>33</sup></sub> | 0.400ms <br/><sub><sup>5749</sup></sub> 
 3 | 0.122ms <br/><sub><sup>30</sup></sub> | 2.140ms <br/><sub><sup>275</sup></sub> | 0.141ms <br/><sub><sup>1</sup></sub> | 10.349ms <br/><sub><sup>906</sup></sub> 
 4 | 0.033ms <br/><sub><sup>16</sup></sub> | 1.124ms <br/><sub><sup>8029</sup></sub> | 0.021ms <br/><sub><sup>16</sup></sub> | 0.596ms <br/><sub><sup>1605</sup></sub> 
+5 | 0.583ms <br/><sub><sup>4268</sup></sub> | 1.531ms <br/><sub><sup>24710</sup></sub> | 278.425ms <br/><sub><sup>35332647</sup></sub> | 963.430ms <br/><sub><sup>41211994</sup></sub> 
+6 | 0.227ms <br/><sub><sup>6</sup></sub> | 3.251ms <br/><sub><sup>1591</sup></sub> | 0.140ms <br/><sub><sup>12,22</sup></sub> | 0.532ms <br/><sub><sup>43,53</sup></sub> 
