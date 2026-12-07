@@ -92,6 +92,7 @@ import(codeFile)
     let example = readFile(p1ExampleFile);
     let expected = readFile(p1ExpectedFile);
     const examplePuzzle = new Puzzle(example, true);
+    examplePuzzle.folder = folder;
 
     let part1ExampleResult = "skip";
     let part1ExampleTime = 0;
@@ -116,6 +117,7 @@ import(codeFile)
     // part 1 - puzzle
     const part1Start = performance.now();
     const puzzle = new Puzzle(input);
+    puzzle.folder = folder;
     const part1Result = await puzzle.part1();
     const part1End = performance.now();
     const part1Time = part1End - part1Start;

@@ -1,3 +1,6 @@
+import { writeFileSync } from "fs";
+import path from "path";
+import { deflateSync } from "zlib";
 import { ConsoleColor, pointToKey } from "./helpers/helpers";
 import { Point } from "./types";
 
@@ -13,6 +16,9 @@ export default abstract class AoCPuzzle {
   protected isExample: boolean;
 
   protected lines: string[];
+
+  /** folder of the puzzle class, set by the runner; files such as grid.png are written there */
+  public folder: string = process.cwd();
 
   constructor(input: string, isExample = false) {
     this.input = input;
@@ -91,6 +97,80 @@ export default abstract class AoCPuzzle {
       console.log(row.join(""));
     }
     console.log("");
+  }
+
+  /**
+   * Write a PNG of the grid next to the puzzle class: grid.png, or grid-example.png for the example.
+   * One pixel per cell, no scaling.
+   * @param filepath where to write the PNG, defaults to the puzzle's folder
+   */
+  public printGridFancy(filepath = path.join(this.folder, this.isExample ? "grid-example.png" : "grid.png")) {
+    // indexed PNG: one byte per pixel, colour and alpha taken from these tables
+    const palette = [
+      [0, 0, 0], // 0: no cell (row shorter than the widest one), transparent
+      [211, 211, 211], // 1: . light grey
+      [0, 0, 0], // 2: anything else, black
+      [255, 0, 0], // 3: # red
+      [0, 0, 255], // 4: X blue
+    ];
+    const alpha = [0, 255, 255, 255, 255];
+    const colorIndex = (value: any): number => {
+      if (value === ".") return 1;
+      if (value === "#") return 3;
+      if (value === "X") return 4;
+      return 2;
+    };
+
+    const height = this.grid.length;
+    const width = this.grid.reduce((max, row) => Math.max(max, row.length), 0);
+    const outWidth = Math.max(1, width);
+    const outHeight = Math.max(1, height);
+
+    // PNG rows: one filter byte (0) followed by one palette index per pixel
+    const stride = outWidth + 1;
+    const raw = Buffer.alloc(outHeight * stride);
+    for (let y = 0; y < height; y += 1) {
+      const row = this.grid[y];
+      const rowStart = y * stride + 1;
+      for (let x = 0; x < row.length; x += 1) {
+        raw[rowStart + x] = colorIndex(row[x]);
+      }
+    }
+
+    const crcTable = Array.from({ length: 256 }, (_, n) => {
+      let c = n;
+      for (let k = 0; k < 8; k += 1) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+      return c >>> 0;
+    });
+    const crc32 = (buf: Buffer): number => {
+      let c = 0xffffffff;
+      for (let i = 0; i < buf.length; i += 1) c = crcTable[(c ^ buf[i]) & 0xff] ^ (c >>> 8);
+      return (c ^ 0xffffffff) >>> 0;
+    };
+    const chunk = (type: string, data: Buffer): Buffer => {
+      const body = Buffer.concat([Buffer.from(type, "ascii"), data]);
+      const out = Buffer.alloc(body.length + 8);
+      out.writeUInt32BE(data.length, 0);
+      body.copy(out, 4);
+      out.writeUInt32BE(crc32(body), body.length + 4);
+      return out;
+    };
+    const ihdr = Buffer.alloc(13);
+    ihdr.writeUInt32BE(outWidth, 0);
+    ihdr.writeUInt32BE(outHeight, 4);
+    ihdr[8] = 8; // bit depth
+    ihdr[9] = 3; // colour type: indexed
+    const png = Buffer.concat([
+      Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+      chunk("IHDR", ihdr),
+      chunk("PLTE", Buffer.from(palette.flat())),
+      chunk("tRNS", Buffer.from(alpha)),
+      chunk("IDAT", deflateSync(raw)),
+      chunk("IEND", Buffer.alloc(0)),
+    ]);
+
+    writeFileSync(filepath, png);
+    console.log(`Grid ${width}x${height} written to ${filepath}`);
   }
 
   public removeHighlight(p: Point): void {

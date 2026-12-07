@@ -8,3 +8,4 @@ Day | Part 1 | Part 1 | Part 2 | Part 2
 4 | 0.033ms <br/><sub><sup>16</sup></sub> | 1.124ms <br/><sub><sup>8029</sup></sub> | 0.021ms <br/><sub><sup>16</sup></sub> | 0.596ms <br/><sub><sup>1605</sup></sub> 
 5 | 0.583ms <br/><sub><sup>4268</sup></sub> | 1.531ms <br/><sub><sup>24710</sup></sub> | 278.425ms <br/><sub><sup>35332647</sup></sub> | 963.430ms <br/><sub><sup>41211994</sup></sub> 
 6 | 0.227ms <br/><sub><sup>6</sup></sub> | 3.251ms <br/><sub><sup>1591</sup></sub> | 0.140ms <br/><sub><sup>12,22</sup></sub> | 0.532ms <br/><sub><sup>43,53</sup></sub> 
+7 | 0.503ms <br/><sub><sup>10185,13797</sup></sub> | 14.353ms <br/><sub><sup>14478,11722</sup></sub> | 0.000ms <br/><sub><sup>skip</sup></sub> | 0.057ms <br/><sub><sup>15654,19830</sup></sub> 
