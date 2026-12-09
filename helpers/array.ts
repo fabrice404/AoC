@@ -109,6 +109,16 @@ export const create2DArray = (width: number, height: number, defaultValue: any =
 };
 
 /**
+ * Enum representing the 4 cardinal directions
+ */
+export enum Direction {
+  top = 0,
+  right = 1,
+  bottom = 2,
+  left = 3,
+}
+
+/**
  * Returns the coordinates of the 4 cardinal directions from the given x, y coordinates
  * @param {Point} param0 - The point with x and y coordinates
  * @returns {Point[]} The coordinates of the 4 cardinal directions

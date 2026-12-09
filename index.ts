@@ -131,15 +131,12 @@ import(codeFile)
 
     // part 2 - example
     example = readFile(p2ExampleFile);
-    if (!example) {
-      example = readFile(p1ExampleFile);
-    }
     expected = readFile(p2ExpectedFile);
 
     let part2ExampleResult = "skip";
     let part2ExampleTime = 0;
 
-    if (example === "") {
+    if (expected === "") {
       resultMessage("Test case empty", "", part2ExampleTime);
     } else if (expected === "skip") {
       resultMessage("Test case skipped", "", part2ExampleTime);

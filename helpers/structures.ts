@@ -1,3 +1,5 @@
+import { Direction } from "./array";
+
 export class BinaryHeap {
   private content: any[];
 
@@ -187,5 +189,223 @@ export class Queue<T> {
 
   public peek() {
     return this.front ? this.front.data : null;
+  }
+}
+
+const SHAPES: Record<string, Direction[]> = {
+  "|": [Direction.top, Direction.bottom],
+  "-": [Direction.left, Direction.right],
+  F: [Direction.bottom, Direction.right],
+  "7": [Direction.bottom, Direction.left],
+  L: [Direction.top, Direction.right],
+  J: [Direction.top, Direction.left],
+};
+
+const UNKNOWN = -1;
+const OFF = 0;
+const ON = 1;
+
+type LoopState = {
+  /** state of each edge: UNKNOWN, OFF or ON */
+  edges: Int8Array;
+  /** number of ON edges of each cell */
+  degrees: Uint8Array;
+  /** for a cell at the end of a path fragment, the cell at the other end (itself when it has no ON edge) */
+  ends: Int32Array;
+  onCount: number;
+};
+
+/**
+ * Finds the single closed loop that goes through every non-obstruction cell.
+ * Works on the edges between neighbouring cells: edge c*2 links cell c to its right neighbour, c*2+1 to the one below.
+ */
+export class LoopSolver {
+  private active: boolean[];
+  private activeCount: number;
+  /** edge id for each cell and direction, -1 when there is no usable edge */
+  private cellEdges: Int32Array;
+  /** the two cells of each edge */
+  private edgeCells: Int32Array;
+  private height: number;
+  private size: number;
+  private width: number;
+
+  constructor(private grid: string[][]) {
+    this.height = grid.length;
+    this.width = grid[0].length;
+    this.size = this.width * this.height;
+    this.active = grid.flat().map((v) => v !== "#");
+    this.activeCount = this.active.filter(Boolean).length;
+    this.cellEdges = new Int32Array(this.size * 4).fill(-1);
+    this.edgeCells = new Int32Array(this.size * 4).fill(-1);
+
+    for (let c = 0; c < this.size; c++) {
+      const x = c % this.width;
+      const y = Math.floor(c / this.width);
+      if (x < this.width - 1) this.link(c, c + 1, c * 2, Direction.right, Direction.left);
+      if (y < this.height - 1) this.link(c, c + this.width, c * 2 + 1, Direction.bottom, Direction.top);
+    }
+  }
+
+  private clone(s: LoopState): LoopState {
+    return { edges: s.edges.slice(), degrees: s.degrees.slice(), ends: s.ends.slice(), onCount: s.onCount };
+  }
+
+  private edgeBetween(a: number, b: number): number {
+    for (let d = 0; d < 4; d++) {
+      const e = this.cellEdges[a * 4 + d];
+      if (e >= 0 && (this.edgeCells[e * 2] === b || this.edgeCells[e * 2 + 1] === b)) {
+        return e;
+      }
+    }
+    return -1;
+  }
+
+  private link(a: number, b: number, edge: number, dirA: Direction, dirB: Direction) {
+    if (!this.active[a] || !this.active[b]) {
+      return;
+    }
+    this.cellEdges[a * 4 + dirA] = edge;
+    this.cellEdges[b * 4 + dirB] = edge;
+    this.edgeCells[edge * 2] = a;
+    this.edgeCells[edge * 2 + 1] = b;
+  }
+
+  /** an UNKNOWN edge to guess, preferring one at the end of a path fragment */
+  private pickEdge(s: LoopState): number {
+    let fallback = -1;
+    for (let c = 0; c < this.size; c++) {
+      if (!this.active[c] || s.degrees[c] === 2) continue;
+      for (let d = 0; d < 4; d++) {
+        const e = this.cellEdges[c * 4 + d];
+        if (e < 0 || s.edges[e] !== UNKNOWN) continue;
+        if (s.degrees[c] === 1) return e;
+        if (fallback < 0) fallback = e;
+      }
+    }
+    return fallback;
+  }
+
+  /** degree rule: every cell has exactly 2 ON edges */
+  private propagate(s: LoopState, queue: number[]): boolean {
+    while (queue.length) {
+      const c = queue.pop()!;
+      let on = 0;
+      let unknown = 0;
+      for (let d = 0; d < 4; d++) {
+        const e = this.cellEdges[c * 4 + d];
+        if (e < 0) continue;
+        if (s.edges[e] === ON) on++;
+        else if (s.edges[e] === UNKNOWN) unknown++;
+      }
+      if (on > 2 || on + unknown < 2) return false;
+      if (unknown === 0) continue;
+      if (on === 2 || on + unknown === 2) {
+        const value = on === 2 ? OFF : ON;
+        for (let d = 0; d < 4; d++) {
+          const e = this.cellEdges[c * 4 + d];
+          if (e < 0 || s.edges[e] !== UNKNOWN) continue;
+          if (!(value === ON ? this.setOn(s, e, queue) : this.setOff(s, e, queue))) return false;
+        }
+      }
+    }
+    return true;
+  }
+
+  private search(s: LoopState, queue: number[]): LoopState | undefined {
+    if (!this.propagate(s, queue)) return undefined;
+    if (s.onCount === this.activeCount) return s;
+
+    const e = this.pickEdge(s);
+    if (e < 0) return undefined;
+
+    const tryOn = this.clone(s);
+    const onQueue: number[] = [];
+    if (this.setOn(tryOn, e, onQueue)) {
+      const solved = this.search(tryOn, onQueue);
+      if (solved) return solved;
+    }
+
+    const offQueue: number[] = [];
+    if (!this.setOff(s, e, offQueue)) return undefined;
+    return this.search(s, offQueue);
+  }
+
+  private setOff(s: LoopState, e: number, queue: number[]): boolean {
+    if (s.edges[e] === OFF) return true;
+    if (s.edges[e] === ON) return false;
+    s.edges[e] = OFF;
+    queue.push(this.edgeCells[e * 2], this.edgeCells[e * 2 + 1]);
+    return true;
+  }
+
+  private setOn(s: LoopState, e: number, queue: number[]): boolean {
+    if (s.edges[e] === ON) return true;
+    if (s.edges[e] === OFF) return false;
+    const a = this.edgeCells[e * 2];
+    const b = this.edgeCells[e * 2 + 1];
+    if (s.degrees[a] >= 2 || s.degrees[b] >= 2) return false;
+
+    const endA = s.ends[a];
+    const endB = s.ends[b];
+    s.edges[e] = ON;
+    s.degrees[a]++;
+    s.degrees[b]++;
+    s.onCount++;
+
+    if (endA === b) {
+      // this edge closes a loop: only allowed if that loop holds every cell
+      if (s.onCount !== this.activeCount) return false;
+    } else {
+      s.ends[endA] = endB;
+      s.ends[endB] = endA;
+      // no-small-loop rule: joining the two new ends would close a loop too early
+      const closing = this.edgeBetween(endA, endB);
+      if (closing >= 0 && s.edges[closing] === UNKNOWN && s.onCount + 1 !== this.activeCount) {
+        s.edges[closing] = OFF;
+        queue.push(endA, endB);
+      }
+    }
+    queue.push(a, b);
+    return true;
+  }
+
+  /** fills every damaged trace of the grid, returns false when there is no single loop */
+  public solve(): boolean {
+    const s: LoopState = {
+      edges: new Int8Array(this.size * 2).fill(UNKNOWN),
+      degrees: new Uint8Array(this.size),
+      ends: Int32Array.from({ length: this.size }, (_, i) => i),
+      onCount: 0,
+    };
+    const queue: number[] = [];
+
+    // traces that are already known fix their 4 edges
+    for (let c = 0; c < this.size; c++) {
+      const shape = SHAPES[this.grid[Math.floor(c / this.width)][c % this.width]];
+      if (!shape) continue;
+      for (let d = 0; d < 4; d++) {
+        const e = this.cellEdges[c * 4 + d];
+        if (shape.includes(d)) {
+          if (e < 0 || !this.setOn(s, e, queue)) return false;
+        } else if (e >= 0 && !this.setOff(s, e, queue)) {
+          return false;
+        }
+      }
+    }
+    for (let c = 0; c < this.size; c++) {
+      if (this.active[c]) queue.push(c);
+    }
+
+    const solved = this.search(s, queue);
+    if (!solved) return false;
+
+    for (let c = 0; c < this.size; c++) {
+      if (!this.active[c]) continue;
+      const dirs = [0, 1, 2, 3].filter((d) => this.cellEdges[c * 4 + d] >= 0 && solved.edges[this.cellEdges[c * 4 + d]] === ON);
+      const shape = Object.keys(SHAPES).find((k) => SHAPES[k].every((d) => dirs.includes(d)));
+      this.grid[Math.floor(c / this.width)][c % this.width] = shape!;
+    }
+    return true;
   }
 }
