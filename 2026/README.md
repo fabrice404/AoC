@@ -11,3 +11,4 @@ Day | Part 1 | Part 1 | Part 2 | Part 2
 7 | 0.503ms <br/><sub><sup>10185,13797</sup></sub> | 14.353ms <br/><sub><sup>14478,11722</sup></sub> | 0.000ms <br/><sub><sup>skip</sup></sub> | 0.057ms <br/><sub><sup>15654,19830</sup></sub> 
 8 | 0.082ms <br/><sub><sup>dceacbed</sup></sub> | 0.041ms <br/><sub><sup>wsqgsvgdwsvmtdws</sup></sub> | 0.024ms <br/><sub><sup>edebcaac</sup></sub> | 0.007ms <br/><sub><sup>qgmtddgvmtdwsqgm</sup></sub> 
 9 | 2.892ms <br/><sub><sup>1853455</sup></sub> | 63.722ms <br/><sub><sup>8071106047</sup></sub> | 0.526ms <br/><sub><sup>662985</sup></sub> | 15.455ms <br/><sub><sup>8727748322</sup></sub> 
+10 | 1.916ms <br/><sub><sup>48384</sup></sub> | 4.626ms <br/><sub><sup>37190016000</sup></sub> | 0.000ms <br/><sub><sup>skip</sup></sub> | 0.021ms <br/><sub><sup><NOT YET IMPLEMENTED></sup></sub> 
