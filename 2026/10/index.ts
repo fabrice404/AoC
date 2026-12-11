@@ -12,10 +12,7 @@ export default class Puzzle extends AoCPuzzle {
   private getShortestPathToS(origin: Point): any {
     const queue: Path[] = [{ points: [origin], directions: [""] }];
 
-    console.log({ origin });
-
     let minLength = +Infinity;
-    let minDirections: string[] = [];
     while (queue.length > 0) {
       const path = queue.shift()!;
 
@@ -31,12 +28,11 @@ export default class Puzzle extends AoCPuzzle {
             queue.push({ points: [...path.points, pTo], directions: [...path.directions, Directions[i]] });
           } else if (this.getValue(pTo) === "S") {
             minLength = Math.min(minLength, path.points.length + 1);
-            minDirections = [...path.directions, Directions[i]];
           }
         }
       });
     }
-    console.log({ minDirections: minDirections.join("") });
+
     return minLength - 1;
   }
 
@@ -45,7 +41,6 @@ export default class Puzzle extends AoCPuzzle {
     for (let y = 0; y < this.lines.length; y++) {
       const line = this.lines[y];
       if (line.trim() === "") {
-        console.log(line);
         regions.push([]);
       } else {
         for (let x = 0; x < line.length; x++) {
